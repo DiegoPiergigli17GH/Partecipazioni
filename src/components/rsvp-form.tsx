@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { COPY } from "@/lib/copy";
-import { MAX_NOTES } from "@/lib/defaults";
+import { ASK_DRINKS, ASK_MENU, MAX_NOTES } from "@/lib/defaults";
 import { publicError, readJson } from "@/lib/http";
 import type { Attendance, PublicEvent, Rsvp } from "@/lib/types";
 
@@ -61,7 +61,7 @@ export function RsvpForm({
       setError(COPY.attendanceError);
       return;
     }
-    if (form.attending === "yes" && !form.diet) {
+    if (form.attending === "yes" && ASK_MENU && !form.diet) {
       setError(COPY.dietError);
       return;
     }
@@ -79,8 +79,8 @@ export function RsvpForm({
         body: JSON.stringify({
           name,
           attending: form.attending,
-          vegetarian: form.diet === "veg",
-          beers: form.beers,
+          vegetarian: ASK_MENU ? form.diet === "veg" : false,
+          beers: ASK_DRINKS ? form.beers : 0,
           notes: form.notes,
         }),
       });
@@ -166,7 +166,7 @@ export function RsvpForm({
         <div className="mb-6">
           <h2 className="font-heading text-2xl">{COPY.formTitle}</h2>
           <p className="mt-1 text-sm font-medium text-foreground/85">
-            {COPY.formSubtitle}
+            {ASK_MENU || ASK_DRINKS ? COPY.formSubtitleMeal : COPY.formSubtitle}
           </p>
         </div>
 
@@ -207,29 +207,29 @@ export function RsvpForm({
             />
           </div>
 
-          {seated ? (
-            <>
-              <div className="space-y-2">
-                <Label>{COPY.dietLabel}</Label>
-                <ChoiceCards
-                  name={COPY.dietLabel}
-                  value={form.diet}
-                  onChange={(diet) => setForm((current) => ({ ...current, diet }))}
-                  options={[
-                    { value: "omni", label: COPY.dietOmni, hint: COPY.dietOmniHint },
-                    { value: "veg", label: COPY.dietVeg, hint: COPY.dietVegHint },
-                  ]}
-                />
-              </div>
+          {seated && ASK_MENU ? (
+            <div className="space-y-2">
+              <Label>{COPY.dietLabel}</Label>
+              <ChoiceCards
+                name={COPY.dietLabel}
+                value={form.diet}
+                onChange={(diet) => setForm((current) => ({ ...current, diet }))}
+                options={[
+                  { value: "omni", label: COPY.dietOmni, hint: COPY.dietOmniHint },
+                  { value: "veg", label: COPY.dietVeg, hint: COPY.dietVegHint },
+                ]}
+              />
+            </div>
+          ) : null}
 
-              <div className="space-y-2">
-                <Label>{COPY.drinksLabel}</Label>
-                <DrinkStepper
-                  value={form.beers}
-                  onChange={(beers) => setForm((current) => ({ ...current, beers }))}
-                />
-              </div>
-            </>
+          {seated && ASK_DRINKS ? (
+            <div className="space-y-2">
+              <Label>{COPY.drinksLabel}</Label>
+              <DrinkStepper
+                value={form.beers}
+                onChange={(beers) => setForm((current) => ({ ...current, beers }))}
+              />
+            </div>
           ) : null}
 
           <div className="space-y-2">
@@ -240,7 +240,7 @@ export function RsvpForm({
               maxLength={MAX_NOTES}
               onChange={(event) => setForm((current) => ({ ...current, notes: event.target.value }))}
               className="min-h-24 rounded-xl bg-white/75 px-3 text-base md:text-base"
-              placeholder={COPY.notesPlaceholder}
+              placeholder={ASK_MENU ? COPY.notesPlaceholder : COPY.notesPlaceholderSimple}
             />
           </div>
 
@@ -253,7 +253,7 @@ export function RsvpForm({
           <Button
             type="submit"
             className="h-12 w-full rounded-xl text-base"
-            disabled={pending || !form.attending || (seated && !form.diet)}
+            disabled={pending || !form.attending || (seated && ASK_MENU && !form.diet)}
           >
             {pending ? <Loader2Icon className="animate-spin" /> : null}
             {COPY.submit}

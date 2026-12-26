@@ -1,4 +1,4 @@
-import { MAX_BEERS, MAX_NAME, MAX_NOTES } from "@/lib/defaults";
+import { ASK_DRINKS, ASK_MENU, MAX_BEERS, MAX_NAME, MAX_NOTES } from "@/lib/defaults";
 import type { Attendance, EventPatch, RsvpInput } from "@/lib/types";
 
 function asString(value: unknown): string {
@@ -14,8 +14,8 @@ export function parseRsvpInput(body: unknown): { ok: true; value: RsvpInput } | 
   const name = asString(data.name).replace(/\s+/g, " ");
   const attending = asString(data.attending) as Attendance;
   const notes = asString(data.notes);
-  const vegetarian = Boolean(data.vegetarian);
-  const beersRaw = data.beers;
+  const vegetarian = ASK_MENU ? Boolean(data.vegetarian) : false;
+  const beersRaw = ASK_DRINKS ? data.beers : 0;
 
   if (name.length < 2) {
     return { ok: false, error: "Inserisci nome e cognome." };

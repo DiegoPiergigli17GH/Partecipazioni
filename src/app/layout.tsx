@@ -24,6 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: event.title || COPY.appName,
     description: event.subtitle || COPY.appDescription,
+    robots: { index: false, follow: false },
     icons: { icon: "/favicon.svg" },
   };
 }

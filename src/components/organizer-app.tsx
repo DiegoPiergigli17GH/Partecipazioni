@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { COPY } from "@/lib/copy";
-import { CSV_FILENAME } from "@/lib/defaults";
+import { ASK_DRINKS, ASK_MENU, CSV_FILENAME, eventNeedsSetup } from "@/lib/defaults";
 import { beerLabel, formatDateTime } from "@/lib/format";
 import type { PublicEvent, Rsvp, Totals } from "@/lib/types";
 
@@ -194,12 +194,19 @@ export function OrganizerApp() {
     if (!data) {
       return "";
     }
-    const header = ["Nome", "Presenza", "Vegetariano", "Birre", "Note", "Aggiornato"];
+    const header = [
+      "Nome",
+      "Presenza",
+      ...(ASK_MENU ? ["Vegetariano"] : []),
+      ...(ASK_DRINKS ? ["Birre"] : []),
+      "Note",
+      "Aggiornato",
+    ];
     const rows = data.rsvps.map((row) => [
       row.name,
       row.attending === "yes" ? COPY.attendanceYes : COPY.attendanceNo,
-      row.attending === "yes" && row.vegetarian ? "Sì" : "No",
-      String(row.attending === "yes" ? row.beers : 0),
+      ...(ASK_MENU ? [row.attending === "yes" && row.vegetarian ? "Sì" : "No"] : []),
+      ...(ASK_DRINKS ? [String(row.attending === "yes" ? row.beers : 0)] : []),
       row.notes,
       formatDateTime(row.updatedAt),
     ]);
@@ -300,6 +307,9 @@ export function OrganizerApp() {
           <p className="text-[0.72rem] font-semibold tracking-[0.28em] text-primary uppercase">{COPY.organizerKicker}</p>
           <h1 className="font-heading mt-2 text-4xl text-balance">{eventForm.title}</h1>
           <p className="mt-2 text-sm text-muted-foreground">{COPY.organizerCountHint}</p>
+          {eventNeedsSetup(eventForm) ? (
+            <p className="mt-2 text-sm text-destructive">{COPY.organizerSetupBanner}</p>
+          ) : null}
           {!shareable ? (
             <p className="mt-2 text-sm text-destructive">
               {COPY.organizerLocalWarning}{" "}
@@ -339,11 +349,15 @@ export function OrganizerApp() {
         </div>
       </div>
 
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <section className={`grid gap-3 sm:grid-cols-2 ${ASK_MENU || ASK_DRINKS ? "lg:grid-cols-4" : ""}`}>
         <Stat icon={<UsersIcon className="size-4" />} label={COPY.organizerComing} value={String(data.totals.coming)} hint={`${data.totals.replies} ${data.totals.replies === 1 ? "risposta" : "risposte"} in tutto`} />
         <Stat icon={<UserXIcon className="size-4" />} label={COPY.organizerDeclined} value={String(data.totals.declined)} hint={COPY.organizerDeclinedHint} />
-        <Stat icon={<LeafIcon className="size-4" />} label={COPY.organizerVegetarian} value={String(data.totals.vegetarian)} hint={COPY.organizerVegetarianHint} />
-        <Stat icon={<BeerIcon className="size-4" />} label={COPY.organizerDrinks} value={String(data.totals.beers)} hint={COPY.organizerDrinksHint} />
+        {ASK_MENU ? (
+          <Stat icon={<LeafIcon className="size-4" />} label={COPY.organizerVegetarian} value={String(data.totals.vegetarian)} hint={COPY.organizerVegetarianHint} />
+        ) : null}
+        {ASK_DRINKS ? (
+          <Stat icon={<BeerIcon className="size-4" />} label={COPY.organizerDrinks} value={String(data.totals.beers)} hint={COPY.organizerDrinksHint} />
+        ) : null}
       </section>
 
       {data.rsvps.length === 0 ? (
@@ -519,9 +533,14 @@ function GuestList({
             <li key={row.id} className="flex items-start justify-between gap-3 py-3">
               <div>
                 <p className="font-medium">{row.name}</p>
-                {coming ? (
+                {coming && (ASK_MENU || ASK_DRINKS) ? (
                   <p className="mt-0.5 text-sm text-muted-foreground">
-                    {row.vegetarian ? COPY.dietVegetarian : COPY.dietOmnivore} · {beerLabel(row.beers)}
+                    {[
+                      ASK_MENU ? (row.vegetarian ? COPY.dietVegetarian : COPY.dietOmnivore) : null,
+                      ASK_DRINKS ? beerLabel(row.beers) : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </p>
                 ) : null}
                 {row.notes ? <p className="mt-1 text-sm text-foreground/80">{row.notes}</p> : null}

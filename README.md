@@ -1,25 +1,60 @@
 # Partecipazioni
 
-Modulo gratuito per raccogliere le conferme di presenza a un evento: chi viene, il menu e le birre.
+Modulo gratuito per raccogliere le conferme di presenza a un evento.
 
-È un modello neutro. Titolo, data, luogo e testi si cambiano senza toccare la logica.
+Gli invitati aprono un link, dicono se ci sono e lasciano le informazioni utili. Tu vedi il riepilogo, scarichi l'elenco e aggiorni titolo, data e luogo.
+
+È un modello neutro: lo personalizzi e lo pubblichi come sito tuo.
+
+## Se vuoi farti aiutare
+
+Apri una conversazione con un assistente e incolla questo messaggio, completando i dati:
+
+```text
+Ho trovato questo progetto: https://github.com/DiegoPiergigli17GH/Partecipazioni
+Mi serve un sito per raccogliere le conferme di presenza.
+Evento: [titolo]
+Data: [data]
+Orario: [orario]
+Luogo: [luogo]
+Aiutami a personalizzarlo e a pubblicarlo online, passo passo.
+```
+
+## Cosa fa
+
+- Modulo per gli invitati: nome, presenza, note.
+- Se ti servono, anche menu e numero di birre.
+- Pagina riservata per vedere chi viene, togliere una risposta e scaricare un CSV.
+- Dettagli dell'evento modificabili senza rifare il sito.
 
 ## Personalizzazione
 
-1. `src/lib/defaults.ts` — valori iniziali dell’evento, PIN e sfondo.
-2. `src/lib/copy.ts` — etichette e messaggi dell’interfaccia.
-3. `src/app/globals.css` — colori.
-4. Pagina `/organizza` — titolo, sottotitolo, data, orario, luogo, mappa, messaggio e PIN.
+1. Pagina `/organizza`: titolo, sottotitolo, data, orario, luogo, mappa, messaggio e PIN.
+2. `src/lib/defaults.ts`: valori iniziali, PIN, domande facoltative e sfondo.
+3. `src/lib/copy.ts`: etichette e messaggi.
+4. `src/app/globals.css`: colori.
+
+In `src/lib/defaults.ts` puoi anche spegnere le domande che non ti servono:
+
+- `ASK_MENU`: menu onnivoro o vegetariano
+- `ASK_DRINKS`: numero di birre
+- `SHOW_GUEST_LIST`: elenco pubblico di chi ha confermato
 
 Per uno sfondo fotografico, metti il file in `public/` e indica il percorso in `BACKGROUND_IMAGE`, per esempio `"/background.jpg"`.
 
-## Come si usa, una volta online
+## Pubblicare il tuo sito
 
-1. Manda il link della home agli invitati.
-2. Apri `/organizza` e entra con il PIN. All’inizio è quello in `src/lib/defaults.ts`: cambialo subito.
-3. Da lì vedi chi c’è, i vegetariani e le birre, copi il link, scarichi un CSV, aggiorni i dettagli dell’evento e cambi il PIN.
+Serve un account gratuito su [Vercel](https://vercel.com). Le istruzioni complete sono nella pagina `/pubblica`.
 
-Chi ha già risposto può aggiornare dallo stesso telefono. “Rispondi per un’altra persona” serve se più gente usa lo stesso cellulare.
+In sintesi:
+
+1. Crea una copia tua di questo progetto, oppure collegalo a Vercel.
+2. Pubblica il sito.
+3. Collega un archivio Blob su Vercel, così le risposte restano salvate.
+4. Apri `/organizza`, entra con il PIN iniziale `1234` e cambialo.
+5. Aggiorna i dettagli dell'evento e manda la home agli invitati.
+
+Il PIN iniziale va cambiato prima di condividere il link.
 
 ## Avvio in locale
 
@@ -30,13 +65,9 @@ npm run dev
 
 Apri [http://localhost:43147](http://localhost:43147). Questo indirizzo non si manda agli invitati.
 
-## Pubblicare
-
-Le istruzioni sono sulla pagina `/pubblica`. In sintesi: account Vercel, `npx vercel --prod --yes`, poi collega un Blob Store così le risposte restano.
-
 ## Dati
 
-In locale le risposte stanno in `data/state.json`. Online stanno nel Blob Store di Vercel, nel file `rsvp-state.json`.
+In locale le risposte stanno in `data/state.json`. Online stanno nell'archivio Blob di Vercel.
 
 ## Licenza
 

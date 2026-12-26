@@ -1,6 +1,7 @@
 import { GuestRegister } from "@/components/guest-register";
 import { RsvpForm } from "@/components/rsvp-form";
 import { getOwnRsvp } from "@/lib/auth";
+import { SHOW_GUEST_LIST } from "@/lib/defaults";
 import { getEvent, toPublicEvent } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +13,7 @@ export default async function Home() {
   return (
     <main className="flex flex-1 flex-col justify-center py-4">
       <RsvpForm existing={existing} event={toPublicEvent(event)} />
-      <GuestRegister />
+      {SHOW_GUEST_LIST ? <GuestRegister /> : null}
     </main>
   );
 }

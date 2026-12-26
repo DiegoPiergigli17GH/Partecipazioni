@@ -27,33 +27,31 @@ export default function PublishPage() {
         <h2 className="font-heading text-2xl">{COPY.publishStepsTitle}</h2>
         <ol className="mt-4 space-y-4 text-sm leading-6">
           <li>
-            <span className="font-medium text-foreground">1. Account Vercel.</span> Vai su{" "}
+            <span className="font-medium text-foreground">1. Account.</span> Vai su{" "}
             <a className="underline underline-offset-4" href="https://vercel.com/signup" target="_blank" rel="noreferrer">
               vercel.com/signup
             </a>{" "}
-            e entra con GitHub o Gmail. Non chiede la carta.
+            e entra con GitHub o Gmail. L&apos;account gratuito basta.
           </li>
           <li>
-            <span className="font-medium text-foreground">2. Node.js.</span> Se nel Terminale scrivi <code>node -v</code> e non compare un numero, installa la versione LTS da{" "}
+            <span className="font-medium text-foreground">2. Computer.</span> Installa{" "}
             <a className="underline underline-offset-4" href="https://nodejs.org" target="_blank" rel="noreferrer">
-              nodejs.org
+              Node.js
             </a>
-            .
+            , poi scarica il progetto da GitHub e aprilo.
           </li>
           <li>
-            <span className="font-medium text-foreground">3. Scarica il progetto.</span> Nel Terminale:
-            <pre className="mt-2 overflow-x-auto rounded-xl bg-foreground/5 px-3 py-3 text-xs">{`git clone https://github.com/DiegoPiergigli17GH/Partecipazioni.git
-cd Partecipazioni
-npm install`}</pre>
-          </li>
-          <li>
-            <span className="font-medium text-foreground">4. Pubblica.</span> Sempre in quella cartella:
-            <pre className="mt-2 overflow-x-auto rounded-xl bg-foreground/5 px-3 py-3 text-xs">{`npx vercel login
+            <span className="font-medium text-foreground">3. Pubblica.</span> Nella cartella del progetto:
+            <pre className="mt-2 overflow-x-auto rounded-xl bg-foreground/5 px-3 py-3 text-xs">{`npm install
+npx vercel login
 npx vercel --prod --yes`}</pre>
-            Il login apre il browser: autorizza Vercel. Alla fine compare un link <span className="whitespace-nowrap">https://….vercel.app</span>. Quello è il modulo da mandare.
+            Il login apre il browser. Alla fine compare un link <span className="whitespace-nowrap">https://….vercel.app</span>. Quello è il modulo da mandare.
           </li>
           <li>
-            <span className="font-medium text-foreground">5. Tieni le risposte.</span> Su vercel.com apri il progetto → scheda Storage → Create → Blob Store, collegalo a questo sito, poi Deployments → Redeploy. Altrimenti a ogni aggiornamento le conferme possono sparire.
+            <span className="font-medium text-foreground">4. Salva le risposte.</span> Su vercel.com apri il progetto, crea un archivio Blob, collegalo al sito e pubblica di nuovo. Senza questo passaggio le conferme possono sparire.
+          </li>
+          <li>
+            <span className="font-medium text-foreground">5. Prepara l&apos;invito.</span> Apri la pagina /organizza, cambia il PIN e aggiorna titolo, data e luogo. Poi manda la home agli invitati.
           </li>
         </ol>
       </section>
