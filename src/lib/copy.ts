@@ -68,14 +68,11 @@ export const COPY = {
     "Questo è l’indirizzo locale: gli invitati non lo aprono. Prima pubblica il sito.",
   organizerLocalBanner:
     "Questo indirizzo è visibile solo in locale. Per mandare il modulo serve un link pubblico.",
-  organizerPublishLink: "Come pubblicarlo",
-  organizerShareHelp: "Come mandare il link agli invitati",
   organizerBackToForm: "Torna al modulo per gli invitati",
   organizerCountHint: "Le risposte degli invitati arrivano in questa pagina.",
   organizerSetupBanner:
     "I dettagli sono ancora quelli di esempio. Aggiorna titolo, data, luogo e PIN prima di mandare il link.",
   organizerLocalWarning: "Non mandare questo indirizzo: è locale.",
-  organizerPublishSite: "Pubblica il sito",
   organizerBlobMissing:
     "Le risposte non restano salvate. Collega l'archivio su Vercel e pubblica di nuovo il sito.",
   organizerBlobWriteFail: "Le risposte qui non restano: il sito non riesce a salvarle.",
@@ -120,15 +117,4 @@ export const COPY = {
   organizerSavedPin: "Dettagli e PIN aggiornati.",
   dietOmnivore: "Onnivoro",
   dietVegetarian: "Vegetariano",
-
-  publishKicker: "Link da mandare",
-  publishTitle: "Pubblicare il sito",
-  publishIntro:
-    "L'indirizzo locale lo vedi solo tu. Per gli invitati serve un link pubblico, gratis, del tipo partecipazioni.vercel.app. Non serve comprare un dominio.",
-  publishStepsTitle: "Cosa fare, in ordine",
-  publishAfterTitle: "Dopo che è online",
-  publishAfterBody:
-    "Agli invitati mandi la home. Il riepilogo è nella pagina /organizza. Entra con il PIN iniziale e cambialo subito.",
-  publishBack: "Torna al riepilogo",
-  publishViewForm: "Vedi il modulo",
 } as const;

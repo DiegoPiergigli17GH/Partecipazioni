@@ -246,10 +246,7 @@ export function OrganizerApp() {
         </div>
         {!shareable ? (
           <div className="rounded-2xl bg-primary/10 px-4 py-3 text-sm leading-6 text-foreground">
-            {COPY.organizerLocalBanner}{" "}
-            <Link href="/pubblica" className="font-medium underline underline-offset-4">
-              {COPY.organizerPublishLink}
-            </Link>
+            {COPY.organizerLocalBanner}
           </div>
         ) : null}
         <form
@@ -277,10 +274,6 @@ export function OrganizerApp() {
           </Button>
         </form>
         <p className="text-center text-sm">
-          <Link href="/pubblica" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-            {COPY.organizerShareHelp}
-          </Link>
-          {" · "}
           <Link href="/" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
             {COPY.organizerBackToForm}
           </Link>
@@ -312,11 +305,7 @@ export function OrganizerApp() {
           ) : null}
           {!shareable ? (
             <p className="mt-2 text-sm text-destructive">
-              {COPY.organizerLocalWarning}{" "}
-              <Link href="/pubblica" className="underline underline-offset-4">
-                {COPY.organizerPublishSite}
-              </Link>{" "}
-              e poi copia il link .vercel.app.
+              {COPY.organizerLocalWarning}
             </p>
           ) : null}
           {shareable && persistence === "ephemeral" ? (
