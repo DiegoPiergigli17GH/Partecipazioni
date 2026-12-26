@@ -44,13 +44,3 @@ export function beerLabel(count: number): string {
   }
   return `${count} birre`;
 }
-
-export function elixirLabel(count: number): string {
-  if (count === 0) {
-    return "nessun boccale";
-  }
-  if (count === 1) {
-    return "1 boccale";
-  }
-  return `${count} boccali`;
-}

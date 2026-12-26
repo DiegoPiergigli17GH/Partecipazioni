@@ -31,7 +31,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("Failed to save RSVP", error);
     return Response.json(
-      { error: "Non sono riuscito a consegnare il messaggio. Riprova." },
+      { error: "Non è stato possibile salvare la risposta. Riprova." },
       { status: 500 },
     );
   }

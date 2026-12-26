@@ -17,6 +17,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { COPY } from "@/lib/copy";
+import { ASK_DRINKS, ASK_MENU, CSV_FILENAME, eventNeedsSetup } from "@/lib/defaults";
 import { beerLabel, formatDateTime } from "@/lib/format";
 import type { PublicEvent, Rsvp, Totals } from "@/lib/types";
 
@@ -63,7 +65,7 @@ export function OrganizerApp() {
     }
     const json = (await response.json()) as Dashboard & { error?: string };
     if (!response.ok) {
-      throw new Error(json.error || "Non riesco a leggere le risposte.");
+      throw new Error(json.error || COPY.organizerReadError);
     }
     setAuthed(true);
     setData(json);
@@ -90,7 +92,7 @@ export function OrganizerApp() {
         await loadDashboard();
       } catch (err) {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Errore di caricamento.");
+          setError(err instanceof Error ? err.message : COPY.organizerLoadError);
         }
       } finally {
         if (!cancelled) {
@@ -115,12 +117,12 @@ export function OrganizerApp() {
       });
       const json = (await response.json()) as { error?: string };
       if (!response.ok) {
-        throw new Error(json.error || "PIN sbagliato.");
+        throw new Error(json.error || COPY.organizerWrongPin);
       }
       setPin("");
       await loadDashboard();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Accesso non riuscito.");
+      setError(err instanceof Error ? err.message : COPY.organizerLoginError);
     } finally {
       setPending(false);
     }
@@ -151,28 +153,28 @@ export function OrganizerApp() {
       });
       const json = (await response.json()) as { event?: PublicEvent; error?: string };
       if (!response.ok || !json.event) {
-        throw new Error(json.error || "Salvataggio non riuscito.");
+        throw new Error(json.error || COPY.organizerSaveError);
       }
       setEventForm(json.event);
       setNewPin("");
-      setNotice(newPin.trim() ? "Dettagli e PIN aggiornati." : "Dettagli aggiornati.");
+      setNotice(newPin.trim() ? COPY.organizerSavedPin : COPY.organizerSaved);
       await loadDashboard();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Salvataggio non riuscito.");
+      setError(err instanceof Error ? err.message : COPY.organizerSaveError);
     } finally {
       setPending(false);
     }
   }
 
   async function removeRsvp(id: string, name: string) {
-    if (!window.confirm(`Tolgo la risposta di ${name}?`)) {
+    if (!window.confirm(`${COPY.organizerRemoveConfirm} ${name}?`)) {
       return;
     }
     setError(null);
     const response = await fetch(`/api/organizer/rsvps/${id}`, { method: "DELETE" });
     if (!response.ok) {
       const json = (await response.json()) as { error?: string };
-      setError(json.error || "Non sono riuscito a cancellare.");
+      setError(json.error || COPY.organizerDeleteError);
       return;
     }
     await loadDashboard();
@@ -180,7 +182,7 @@ export function OrganizerApp() {
 
   async function copyLink() {
     if (!shareable) {
-      setError("Questo è l’indirizzo locale: gli invitati non lo aprono. Prima pubblica il sito.");
+      setError(COPY.organizerLocalLink);
       return;
     }
     await navigator.clipboard.writeText(window.location.origin);
@@ -192,12 +194,19 @@ export function OrganizerApp() {
     if (!data) {
       return "";
     }
-    const header = ["Nome", "Presenza", "Vegetariano", "Birre", "Note", "Aggiornato"];
+    const header = [
+      "Nome",
+      "Presenza",
+      ...(ASK_MENU ? ["Vegetariano"] : []),
+      ...(ASK_DRINKS ? ["Birre"] : []),
+      "Note",
+      "Aggiornato",
+    ];
     const rows = data.rsvps.map((row) => [
       row.name,
-      row.attending === "yes" ? "Ci sono" : "Non posso",
-      row.attending === "yes" && row.vegetarian ? "Sì" : "No",
-      String(row.attending === "yes" ? row.beers : 0),
+      row.attending === "yes" ? COPY.attendanceYes : COPY.attendanceNo,
+      ...(ASK_MENU ? [row.attending === "yes" && row.vegetarian ? "Sì" : "No"] : []),
+      ...(ASK_DRINKS ? [String(row.attending === "yes" ? row.beers : 0)] : []),
       row.notes,
       formatDateTime(row.updatedAt),
     ]);
@@ -211,7 +220,7 @@ export function OrganizerApp() {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = "partecipazioni-cinghiale.csv";
+    anchor.download = CSV_FILENAME;
     anchor.click();
     URL.revokeObjectURL(url);
   }
@@ -220,7 +229,7 @@ export function OrganizerApp() {
     return (
       <div className="flex flex-1 items-center justify-center gap-2 text-muted-foreground">
         <Loader2Icon className="size-4 animate-spin" />
-        Apro il riepilogo…
+        {COPY.organizerLoading}
       </div>
     );
   }
@@ -229,25 +238,22 @@ export function OrganizerApp() {
     return (
       <div className="mx-auto flex w-full max-w-md flex-col gap-6">
         <div className="text-center">
-          <p className="text-[0.72rem] font-semibold tracking-[0.28em] text-primary uppercase">Solo per te</p>
-          <h1 className="font-heading mt-3 text-4xl">Riepilogo pranzo</h1>
+          <p className="text-[0.72rem] font-semibold tracking-[0.28em] text-primary uppercase">{COPY.organizerKicker}</p>
+          <h1 className="font-heading mt-3 text-4xl">{COPY.organizerTitle}</h1>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            Qui vedi chi c’è, i vegetariani e quante birre prendere. Il PIN predefinito è <span className="font-medium text-foreground">1309</span>.
+            {COPY.organizerIntro}
           </p>
         </div>
         {!shareable ? (
           <div className="rounded-2xl bg-primary/10 px-4 py-3 text-sm leading-6 text-foreground">
-            Questo Preview lo vedi solo tu. Per mandare il modulo in chat serve un link pubblico, gratis, senza comprare un dominio.{" "}
-            <Link href="/pubblica" className="font-medium underline underline-offset-4">
-              Come pubblicarlo
-            </Link>
+            {COPY.organizerLocalBanner}
           </div>
         ) : null}
         <form
           onSubmit={login}
-          className="rounded-[1.6rem] bg-card px-5 py-6 shadow-[0_18px_50px_-28px_rgba(92,46,21,0.45)] ring-1 ring-foreground/8"
+          className="rounded-[1.6rem] bg-card px-5 py-6 shadow-[0_18px_50px_-28px_rgba(40,50,70,0.35)] ring-1 ring-foreground/8"
         >
-          <Label htmlFor="pin">PIN organizzatore</Label>
+          <Label htmlFor="pin">{COPY.organizerPinLabel}</Label>
           <Input
             id="pin"
             type="password"
@@ -256,7 +262,6 @@ export function OrganizerApp() {
             value={pin}
             onChange={(event) => setPin(event.target.value)}
             className="mt-2 h-11 rounded-xl px-3 text-base md:text-base"
-            placeholder="1309"
           />
           {error ? (
             <p className="mt-3 text-sm text-destructive" role="alert">
@@ -265,16 +270,12 @@ export function OrganizerApp() {
           ) : null}
           <Button type="submit" className="mt-4 h-11 w-full rounded-xl" disabled={pending || pin.trim().length < 4}>
             {pending ? <Loader2Icon className="animate-spin" /> : null}
-            Entra
+            {COPY.organizerEnter}
           </Button>
         </form>
         <p className="text-center text-sm">
-          <Link href="/pubblica" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-            Come mandare il link agli invitati
-          </Link>
-          {" · "}
           <Link href="/" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-            Torna al modulo per gli invitati
+            {COPY.organizerBackToForm}
           </Link>
         </p>
       </div>
@@ -284,7 +285,7 @@ export function OrganizerApp() {
   if (!data || !eventForm) {
     return (
       <p className="text-center text-destructive" role="alert">
-        {error || "Non riesco a caricare il riepilogo."}
+        {error || COPY.organizerLoadError}
       </p>
     );
   }
@@ -296,66 +297,69 @@ export function OrganizerApp() {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[0.72rem] font-semibold tracking-[0.28em] text-primary uppercase">Organizzatore</p>
+          <p className="text-[0.72rem] font-semibold tracking-[0.28em] text-primary uppercase">{COPY.organizerKicker}</p>
           <h1 className="font-heading mt-2 text-4xl text-balance">{eventForm.title}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Conta le persone, il menu e le birre senza aprire una chat.</p>
+          <p className="mt-2 text-sm text-muted-foreground">{COPY.organizerCountHint}</p>
+          {eventNeedsSetup(eventForm) ? (
+            <p className="mt-2 text-sm text-destructive">{COPY.organizerSetupBanner}</p>
+          ) : null}
           {!shareable ? (
             <p className="mt-2 text-sm text-destructive">
-              Non mandare questo indirizzo: è locale.{" "}
-              <Link href="/pubblica" className="underline underline-offset-4">
-                Pubblica il sito
-              </Link>{" "}
-              e poi copia il link .vercel.app.
+              {COPY.organizerLocalWarning}
             </p>
           ) : null}
           {shareable && persistence === "ephemeral" ? (
             <p className="mt-2 text-sm text-destructive">
               {blobConfigured === false
-                ? "Il Blob non è visibile a questo deploy: le risposte non restano. Collegamento ok, serve un nuovo deploy."
-                : "Le risposte qui non restano: il sito non riesce a scrivere sul Blob."}
+                ? COPY.organizerBlobMissing
+                : COPY.organizerBlobWriteFail}
             </p>
           ) : null}
         </div>
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" className="h-10 rounded-xl" onClick={() => void loadDashboard()}>
-            Aggiorna
+            {COPY.organizerRefresh}
           </Button>
           <Button type="button" variant="outline" className="h-10 rounded-xl" onClick={copyLink}>
             <CopyIcon />
-            {copied ? "Link copiato" : shareable ? "Copia link invitati" : "Link ancora locale"}
+            {copied ? COPY.organizerCopied : shareable ? COPY.organizerCopyLink : COPY.organizerLocalCopy}
           </Button>
           <Button type="button" variant="outline" className="h-10 rounded-xl" onClick={downloadCsv} disabled={data.rsvps.length === 0}>
             <DownloadIcon />
             CSV
           </Button>
           <Button type="button" variant="ghost" className="h-10 rounded-xl" nativeButton={false} render={<Link href="/" />}>
-            Vedi il modulo
+            {COPY.organizerViewForm}
           </Button>
           <Button type="button" variant="ghost" className="h-10 rounded-xl" onClick={logout}>
             <LogOutIcon />
-            Esci
+            {COPY.organizerLogout}
           </Button>
         </div>
       </div>
 
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat icon={<UsersIcon className="size-4" />} label="Ci sono" value={String(data.totals.coming)} hint={`${data.totals.replies} risposte in tutto`} />
-        <Stat icon={<UserXIcon className="size-4" />} label="Non possono" value={String(data.totals.declined)} hint="Così non li aspetti" />
-        <Stat icon={<LeafIcon className="size-4" />} label="Vegetariani" value={String(data.totals.vegetarian)} hint="Tra chi viene" />
-        <Stat icon={<BeerIcon className="size-4" />} label="Birre" value={String(data.totals.beers)} hint="Da mettere in fresco" />
+      <section className={`grid gap-3 sm:grid-cols-2 ${ASK_MENU || ASK_DRINKS ? "lg:grid-cols-4" : ""}`}>
+        <Stat icon={<UsersIcon className="size-4" />} label={COPY.organizerComing} value={String(data.totals.coming)} hint={`${data.totals.replies} ${data.totals.replies === 1 ? "risposta" : "risposte"} in tutto`} />
+        <Stat icon={<UserXIcon className="size-4" />} label={COPY.organizerDeclined} value={String(data.totals.declined)} hint={COPY.organizerDeclinedHint} />
+        {ASK_MENU ? (
+          <Stat icon={<LeafIcon className="size-4" />} label={COPY.organizerVegetarian} value={String(data.totals.vegetarian)} hint={COPY.organizerVegetarianHint} />
+        ) : null}
+        {ASK_DRINKS ? (
+          <Stat icon={<BeerIcon className="size-4" />} label={COPY.organizerDrinks} value={String(data.totals.beers)} hint={COPY.organizerDrinksHint} />
+        ) : null}
       </section>
 
       {data.rsvps.length === 0 ? (
         <section className="rounded-[1.6rem] bg-card px-6 py-12 text-center ring-1 ring-foreground/8">
-          <h2 className="font-heading text-2xl">Ancora nessuno ha risposto</h2>
+          <h2 className="font-heading text-2xl">{COPY.organizerEmptyTitle}</h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
-            Copia il link della home e mandalo in chat. Le risposte arrivano qui, in tempo reale dopo un aggiornamento della pagina.
+            {COPY.organizerEmptyBody}
           </p>
         </section>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[1.4fr_0.8fr]">
-          <GuestList title="A tavola" empty="Nessuno si è ancora detto sì." rows={coming} onRemove={removeRsvp} coming />
-          <GuestList title="Non ci saranno" empty="Per ora nessuno ha declinato." rows={declined} onRemove={removeRsvp} coming={false} />
+          <GuestList title={COPY.organizerComingList} empty={COPY.organizerComingEmpty} rows={coming} onRemove={removeRsvp} coming />
+          <GuestList title={COPY.organizerDeclinedList} empty={COPY.organizerDeclinedEmpty} rows={declined} onRemove={removeRsvp} coming={false} />
         </div>
       )}
 
@@ -363,12 +367,12 @@ export function OrganizerApp() {
         onSubmit={saveEvent}
         className="rounded-[1.6rem] bg-card px-5 py-6 ring-1 ring-foreground/8 sm:px-7"
       >
-        <h2 className="font-heading text-2xl">Dettagli del pranzo</h2>
+        <h2 className="font-heading text-2xl">{COPY.organizerDetailsTitle}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Questi testi compaiono nel modulo che mandi agli invitati.
+          {COPY.organizerDetailsHint}
         </p>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          <Field label="Titolo" id="title">
+          <Field label={COPY.organizerTitleField} id="title">
             <Input
               id="title"
               value={eventForm.title}
@@ -376,7 +380,15 @@ export function OrganizerApp() {
               className="h-11 rounded-xl"
             />
           </Field>
-          <Field label="Organizzatore" id="host">
+          <Field label={COPY.organizerSubtitleField} id="subtitle">
+            <Input
+              id="subtitle"
+              value={eventForm.subtitle}
+              onChange={(event) => setEventForm({ ...eventForm, subtitle: event.target.value })}
+              className="h-11 rounded-xl"
+            />
+          </Field>
+          <Field label={COPY.organizerHostField} id="host">
             <Input
               id="host"
               value={eventForm.host}
@@ -384,7 +396,7 @@ export function OrganizerApp() {
               className="h-11 rounded-xl"
             />
           </Field>
-          <Field label="Data" id="date">
+          <Field label={COPY.organizerDateField} id="date">
             <Input
               id="date"
               type="date"
@@ -393,7 +405,7 @@ export function OrganizerApp() {
               className="h-11 rounded-xl"
             />
           </Field>
-          <Field label="Orario" id="time">
+          <Field label={COPY.organizerTimeField} id="time">
             <Input
               id="time"
               type="time"
@@ -403,18 +415,30 @@ export function OrganizerApp() {
             />
           </Field>
           <div className="sm:col-span-2">
-            <Field label="Luogo" id="place">
+            <Field label={COPY.organizerPlaceField} id="place">
               <Input
                 id="place"
                 value={eventForm.place}
                 onChange={(event) => setEventForm({ ...eventForm, place: event.target.value })}
                 className="h-11 rounded-xl"
-                placeholder="Es. da Marco, via Roma 12"
+                placeholder={COPY.organizerPlacePlaceholder}
               />
             </Field>
           </div>
           <div className="sm:col-span-2">
-            <Field label="Messaggio" id="note">
+            <Field label={COPY.organizerMapsField} id="mapsUrl">
+              <Input
+                id="mapsUrl"
+                type="url"
+                value={eventForm.mapsUrl}
+                onChange={(event) => setEventForm({ ...eventForm, mapsUrl: event.target.value })}
+                className="h-11 rounded-xl"
+                placeholder={COPY.organizerMapsPlaceholder}
+              />
+            </Field>
+          </div>
+          <div className="sm:col-span-2">
+            <Field label={COPY.organizerNoteField} id="note">
               <Textarea
                 id="note"
                 value={eventForm.note}
@@ -423,14 +447,14 @@ export function OrganizerApp() {
               />
             </Field>
           </div>
-          <Field label="Nuovo PIN (facoltativo)" id="new-pin">
+          <Field label={COPY.organizerPinField} id="new-pin">
             <Input
               id="new-pin"
               type="password"
               value={newPin}
               onChange={(event) => setNewPin(event.target.value)}
               className="h-11 rounded-xl"
-              placeholder="Lascia vuoto per non cambiarlo"
+              placeholder={COPY.organizerPinPlaceholder}
             />
           </Field>
         </div>
@@ -442,7 +466,7 @@ export function OrganizerApp() {
         {notice ? <p className="mt-4 text-sm text-primary">{notice}</p> : null}
         <Button type="submit" className="mt-5 h-11 rounded-xl" disabled={pending}>
           {pending ? <Loader2Icon className="animate-spin" /> : null}
-          Salva dettagli
+          {COPY.organizerSave}
         </Button>
       </form>
     </div>
@@ -498,16 +522,21 @@ function GuestList({
             <li key={row.id} className="flex items-start justify-between gap-3 py-3">
               <div>
                 <p className="font-medium">{row.name}</p>
-                {coming ? (
+                {coming && (ASK_MENU || ASK_DRINKS) ? (
                   <p className="mt-0.5 text-sm text-muted-foreground">
-                    {row.vegetarian ? "Vegetariano" : "Onnivoro"} · {beerLabel(row.beers)}
+                    {[
+                      ASK_MENU ? (row.vegetarian ? COPY.dietVegetarian : COPY.dietOmnivore) : null,
+                      ASK_DRINKS ? beerLabel(row.beers) : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </p>
                 ) : null}
                 {row.notes ? <p className="mt-1 text-sm text-foreground/80">{row.notes}</p> : null}
                 <p className="mt-1 text-xs text-muted-foreground">{formatDateTime(row.updatedAt)}</p>
               </div>
               <Button type="button" variant="ghost" size="sm" onClick={() => onRemove(row.id, row.name)}>
-                Togli
+                {COPY.organizerRemove}
               </Button>
             </li>
           ))}

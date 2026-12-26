@@ -1,4 +1,4 @@
-import { MAX_BEERS, MAX_NAME, MAX_NOTES } from "@/lib/defaults";
+import { ASK_DRINKS, ASK_MENU, MAX_BEERS, MAX_NAME, MAX_NOTES } from "@/lib/defaults";
 import type { Attendance, EventPatch, RsvpInput } from "@/lib/types";
 
 function asString(value: unknown): string {
@@ -14,17 +14,17 @@ export function parseRsvpInput(body: unknown): { ok: true; value: RsvpInput } | 
   const name = asString(data.name).replace(/\s+/g, " ");
   const attending = asString(data.attending) as Attendance;
   const notes = asString(data.notes);
-  const vegetarian = Boolean(data.vegetarian);
-  const beersRaw = data.beers;
+  const vegetarian = ASK_MENU ? Boolean(data.vegetarian) : false;
+  const beersRaw = ASK_DRINKS ? data.beers : 0;
 
   if (name.length < 2) {
-    return { ok: false, error: "Scrivi nome e cognome." };
+    return { ok: false, error: "Inserisci nome e cognome." };
   }
   if (name.length > MAX_NAME) {
     return { ok: false, error: "Il nome è troppo lungo." };
   }
   if (attending !== "yes" && attending !== "no") {
-    return { ok: false, error: "Dimmi se ci sei oppure no." };
+    return { ok: false, error: "Indica se ci sei oppure no." };
   }
   if (notes.length > MAX_NOTES) {
     return { ok: false, error: "Le note sono troppo lunghe." };
@@ -68,6 +68,9 @@ export function parseEventPatch(body: unknown): { ok: true; value: EventPatch } 
     }
     patch.title = title;
   }
+  if ("subtitle" in data) {
+    patch.subtitle = asString(data.subtitle);
+  }
   if ("host" in data) {
     const host = asString(data.host);
     if (host.length < 2) {
@@ -87,6 +90,13 @@ export function parseEventPatch(body: unknown): { ok: true; value: EventPatch } 
   }
   if ("place" in data) {
     patch.place = asString(data.place);
+  }
+  if ("mapsUrl" in data) {
+    const mapsUrl = asString(data.mapsUrl);
+    if (mapsUrl && !/^https?:\/\//i.test(mapsUrl)) {
+      return { ok: false, error: "Il link della mappa deve iniziare con http:// o https://." };
+    }
+    patch.mapsUrl = mapsUrl;
   }
   if ("note" in data) {
     patch.note = asString(data.note);

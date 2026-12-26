@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 
 import { OrganizerApp } from "@/components/organizer-app";
+import { COPY } from "@/lib/copy";
 
 export const metadata: Metadata = {
-  title: "Riepilogo pranzo",
+  title: COPY.organizerTitle,
   robots: { index: false, follow: false },
 };
 

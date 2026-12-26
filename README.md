@@ -1,30 +1,32 @@
-# L'era del cinghiale in bianco
+# Partecipazioni
 
-Modulo per le partecipazioni al banchetto d'autunno nel bosco: domenica 18 ottobre 2026, ore 18:00.
+Modulo per raccogliere le conferme di presenza a un evento.
 
-Il pranzo precedente, *Whimsical Canarian Lunch*, è completo e funzionante nella cartella `whimsical-canarian-lunch/`, pronto da riusare cambiando le date.
+![Invito](docs/invito.png)
 
-## Come si usa, una volta online
+Gli invitati aprono il link, dicono se ci sono e lasciano le note. Dalla pagina `/organizza` vedi il riepilogo, scarichi un CSV e aggiorni titolo, data e luogo.
 
-1. Manda il link della home agli invitati.
-2. Apri `/organizza` e entra con il PIN **1309**.
-3. Da lì vedi chi c’è, i vegetariani e le birre, copi il link, scarichi un CSV, aggiorni luogo e orario, cambi il PIN.
+## Uso
 
-Chi ha già risposto può aggiornare dallo stesso telefono. “Rispondi per un’altra persona” serve se più gente usa lo stesso cellulare.
+1. Apri `/organizza` e entra con il PIN iniziale `1234`. Cambialo subito.
+2. Aggiorna i dettagli dell'evento.
+3. Manda il link della home agli invitati.
 
-## Sfondo
+Menu, birre ed elenco pubblico si accendono o si spengono in `src/lib/defaults.ts`. Le etichette stanno in `src/lib/copy.ts`. I colori stanno in `src/app/globals.css`.
 
-L'immagine di sfondo è `public/cinghiale-in-bianco.jpg`: basta sostituire quel file.
-
-## Avvio in locale (solo per te)
+## Locale
 
 ```bash
 npm install
 npm run dev
 ```
 
-Apri [http://localhost:43147](http://localhost:43147). Questo indirizzo **non** si manda agli invitati.
+Apri [http://localhost:43147](http://localhost:43147).
 
 ## Dati
 
-In locale le risposte stanno in `data/state.json`. Online stanno nel Blob Store di Vercel, nel file `cinghiale-state.json`: le risposte del pranzo precedente restano a parte, in `pranzo-state.json`.
+In locale le risposte stanno in `data/state.json`. Online serve un archivio Blob su Vercel.
+
+## Licenza
+
+MIT

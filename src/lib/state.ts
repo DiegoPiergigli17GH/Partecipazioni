@@ -2,14 +2,13 @@ import { promises as fs } from "fs";
 import path from "path";
 import { BlobNotFoundError, get, put } from "@vercel/blob";
 
-import { DEFAULT_EVENT } from "@/lib/defaults";
+import { BLOB_PATH, DEFAULT_EVENT } from "@/lib/defaults";
 import type { AppState, EventInfo, PersistenceMode, Rsvp } from "@/lib/types";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const STATE_FILE = path.join(DATA_DIR, "state.json");
 const EVENT_FILE = path.join(DATA_DIR, "event.json");
 const RSVP_FILE = path.join(DATA_DIR, "rsvps.json");
-const BLOB_PATH = "cinghiale-state.json";
 
 let blobOk: boolean | null = null;
 let memoryState: AppState | null = null;
@@ -43,10 +42,12 @@ export function currentPersistence(): PersistenceMode {
 export function sanitizeEvent(value: Partial<EventInfo> | null | undefined): EventInfo {
   return {
     title: String(value?.title ?? DEFAULT_EVENT.title).trim() || DEFAULT_EVENT.title,
+    subtitle: String(value?.subtitle ?? DEFAULT_EVENT.subtitle).trim(),
     host: String(value?.host ?? DEFAULT_EVENT.host).trim() || DEFAULT_EVENT.host,
     date: String(value?.date ?? DEFAULT_EVENT.date).trim() || DEFAULT_EVENT.date,
     time: String(value?.time ?? DEFAULT_EVENT.time).trim(),
     place: String(value?.place ?? DEFAULT_EVENT.place).trim(),
+    mapsUrl: String(value?.mapsUrl ?? DEFAULT_EVENT.mapsUrl).trim(),
     note: String(value?.note ?? DEFAULT_EVENT.note).trim(),
     pin: String(value?.pin ?? DEFAULT_EVENT.pin).trim() || DEFAULT_EVENT.pin,
   };
@@ -202,14 +203,37 @@ export async function loadState(): Promise<AppState> {
     fromDisk = null;
   }
 
-  const next: AppState = {
-    event: preferEvent(fromBlob?.event, memoryState?.event, fromDisk?.event),
-    rsvps: unionRsvps(fromBlob?.rsvps, memoryState?.rsvps, fromDisk?.rsvps),
-  };
+  let next: AppState;
+
+  if (fromBlob) {
+    next = {
+      event: sanitizeEvent(fromBlob.event),
+      rsvps: Array.isArray(fromBlob.rsvps) ? fromBlob.rsvps : [],
+    };
+  } else if (fromDisk && (!wantsBlobStore() || blobOk === false)) {
+    next = {
+      event: sanitizeEvent(fromDisk.event),
+      rsvps: Array.isArray(fromDisk.rsvps) ? fromDisk.rsvps : [],
+    };
+  } else if (wantsBlobStore() && blobOk && fromBlob === null) {
+    next = {
+      event: preferEvent(fromDisk?.event, memoryState?.event),
+      rsvps: unionRsvps(fromDisk?.rsvps, memoryState?.rsvps),
+    };
+  } else if (fromDisk) {
+    next = {
+      event: sanitizeEvent(fromDisk.event),
+      rsvps: Array.isArray(fromDisk.rsvps) ? fromDisk.rsvps : [],
+    };
+  } else if (memoryState) {
+    next = cloneState(memoryState);
+  } else {
+    next = emptyState();
+  }
 
   remember(next);
 
-  if (wantsBlobStore() && fromBlob === null && next.rsvps.length > 0) {
+  if (wantsBlobStore() && blobOk && fromBlob === null && next.rsvps.length > 0) {
     try {
       await writeToBlob(next);
       blobOk = true;
