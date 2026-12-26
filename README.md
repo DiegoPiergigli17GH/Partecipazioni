@@ -6,6 +6,14 @@ Modulo per raccogliere le conferme di presenza a un evento.
 
 Gli invitati aprono il link, dicono se ci sono e lasciano le note. Dalla pagina `/organizza` vedi il riepilogo, scarichi un CSV e aggiorni titolo, data e luogo.
 
+## Esempi
+
+Lo stesso modulo può diventare un invito a tema.
+
+![L'era del cinghiale in bianco](docs/cinghiale-in-bianco.jpg)
+
+![Whimsical Canarian Lunch](docs/whimsical-canarian-lunch.jpg)
+
 ## Uso
 
 1. Apri `/organizza` e entra con il PIN iniziale `1234`. Cambialo subito.
