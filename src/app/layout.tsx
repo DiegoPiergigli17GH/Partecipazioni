@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Figtree, Fraunces } from "next/font/google";
 
 import { ParallaxBackground } from "@/components/parallax-background";
+import { COPY } from "@/lib/copy";
+import { getEvent } from "@/lib/store";
 
 import "./globals.css";
 
@@ -15,13 +17,16 @@ const heading = Fraunces({
   subsets: ["latin", "latin-ext"],
 });
 
-export const metadata: Metadata = {
-  title: "L'era del cinghiale in bianco",
-  description:
-    "Banchetto d'autunno selvatico. Lo Stregone mescola il paiolo, il bosco apparecchia la tavola: a voi basta l'appetito.",
-  robots: { index: false, follow: false },
-  icons: { icon: "/favicon.svg" },
-};
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const event = await getEvent();
+  return {
+    title: event.title || COPY.appName,
+    description: event.subtitle || COPY.appDescription,
+    icons: { icon: "/favicon.svg" },
+  };
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

@@ -1,5 +1,5 @@
 import { currentPersistence, loadState, saveState, sanitizeEvent } from "@/lib/state";
-import type { BanquetEntry, EventPatch, PersistenceMode, PublicEvent, Rsvp, RsvpInput, Totals } from "@/lib/types";
+import type { EventPatch, GuestEntry, PersistenceMode, PublicEvent, Rsvp, RsvpInput, Totals } from "@/lib/types";
 
 let queue: Promise<unknown> = Promise.resolve();
 
@@ -12,13 +12,24 @@ function withLock<T>(fn: () => Promise<T>): Promise<T> {
   return run;
 }
 
-export function toPublicEvent(event: { title: string; host: string; date: string; time: string; place: string; note: string }): PublicEvent {
+export function toPublicEvent(event: {
+  title: string;
+  subtitle: string;
+  host: string;
+  date: string;
+  time: string;
+  place: string;
+  mapsUrl: string;
+  note: string;
+}): PublicEvent {
   return {
     title: event.title,
+    subtitle: event.subtitle,
     host: event.host,
     date: event.date,
     time: event.time,
     place: event.place,
+    mapsUrl: event.mapsUrl,
     note: event.note,
   };
 }
@@ -95,7 +106,7 @@ export async function deleteRsvp(id: string): Promise<boolean> {
   });
 }
 
-export async function listBanquetEntries(): Promise<BanquetEntry[]> {
+export async function listGuestEntries(): Promise<GuestEntry[]> {
   const rows = await listRsvps();
   return rows
     .filter((row) => row.attending === "yes")

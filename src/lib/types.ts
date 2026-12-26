@@ -2,10 +2,12 @@ export type Attendance = "yes" | "no";
 
 export type EventInfo = {
   title: string;
+  subtitle: string;
   host: string;
   date: string;
   time: string;
   place: string;
+  mapsUrl: string;
   note: string;
   pin: string;
 };
@@ -32,7 +34,18 @@ export type RsvpInput = {
 };
 
 export type EventPatch = Partial<
-  Pick<EventInfo, "title" | "host" | "date" | "time" | "place" | "note" | "pin">
+  Pick<
+    EventInfo,
+    | "title"
+    | "subtitle"
+    | "host"
+    | "date"
+    | "time"
+    | "place"
+    | "mapsUrl"
+    | "note"
+    | "pin"
+  >
 >;
 
 export type Totals = {
@@ -50,7 +63,7 @@ export type AppState = {
 
 export type PersistenceMode = "file" | "blob" | "ephemeral";
 
-export type BanquetEntry = {
+export type GuestEntry = {
   name: string;
   vegetarian: boolean;
   beers: number;

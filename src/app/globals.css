@@ -50,38 +50,38 @@
 }
 
 :root {
-  --background: oklch(0.965 0.018 78);
-  --foreground: oklch(0.3 0.04 48);
-  --card: oklch(0.985 0.01 85);
-  --card-foreground: oklch(0.3 0.04 48);
-  --popover: oklch(0.985 0.01 85);
-  --popover-foreground: oklch(0.3 0.04 48);
-  --primary: oklch(0.47 0.14 38);
-  --primary-foreground: oklch(0.985 0.02 85);
-  --secondary: oklch(0.93 0.03 85);
-  --secondary-foreground: oklch(0.34 0.05 48);
-  --muted: oklch(0.94 0.02 80);
-  --muted-foreground: oklch(0.5 0.04 52);
-  --accent: oklch(0.93 0.035 130);
-  --accent-foreground: oklch(0.32 0.05 130);
+  --background: oklch(0.965 0.012 80);
+  --foreground: oklch(0.28 0.02 250);
+  --card: oklch(0.99 0.006 85);
+  --card-foreground: oklch(0.28 0.02 250);
+  --popover: oklch(0.99 0.006 85);
+  --popover-foreground: oklch(0.28 0.02 250);
+  --primary: oklch(0.42 0.06 230);
+  --primary-foreground: oklch(0.985 0.01 85);
+  --secondary: oklch(0.94 0.012 80);
+  --secondary-foreground: oklch(0.32 0.02 250);
+  --muted: oklch(0.945 0.01 80);
+  --muted-foreground: oklch(0.5 0.02 250);
+  --accent: oklch(0.94 0.02 160);
+  --accent-foreground: oklch(0.3 0.04 160);
   --destructive: oklch(0.55 0.18 28);
-  --border: oklch(0.86 0.03 70);
-  --input: oklch(0.86 0.03 70);
-  --ring: oklch(0.55 0.13 38);
-  --chart-1: oklch(0.47 0.14 38);
-  --chart-2: oklch(0.55 0.08 130);
-  --chart-3: oklch(0.7 0.1 75);
-  --chart-4: oklch(0.45 0.06 50);
-  --chart-5: oklch(0.62 0.1 30);
+  --border: oklch(0.88 0.015 80);
+  --input: oklch(0.88 0.015 80);
+  --ring: oklch(0.5 0.06 230);
+  --chart-1: oklch(0.42 0.06 230);
+  --chart-2: oklch(0.55 0.08 160);
+  --chart-3: oklch(0.7 0.08 80);
+  --chart-4: oklch(0.45 0.04 250);
+  --chart-5: oklch(0.62 0.08 30);
   --radius: 0.9rem;
-  --sidebar: oklch(0.985 0.01 85);
-  --sidebar-foreground: oklch(0.3 0.04 48);
-  --sidebar-primary: oklch(0.47 0.14 38);
-  --sidebar-primary-foreground: oklch(0.985 0.02 85);
-  --sidebar-accent: oklch(0.93 0.035 130);
-  --sidebar-accent-foreground: oklch(0.32 0.05 130);
-  --sidebar-border: oklch(0.86 0.03 70);
-  --sidebar-ring: oklch(0.55 0.13 38);
+  --sidebar: oklch(0.99 0.006 85);
+  --sidebar-foreground: oklch(0.28 0.02 250);
+  --sidebar-primary: oklch(0.42 0.06 230);
+  --sidebar-primary-foreground: oklch(0.985 0.01 85);
+  --sidebar-accent: oklch(0.94 0.02 160);
+  --sidebar-accent-foreground: oklch(0.3 0.04 160);
+  --sidebar-border: oklch(0.88 0.015 80);
+  --sidebar-ring: oklch(0.5 0.06 230);
 }
 
 @layer base {
@@ -93,7 +93,7 @@
     --scroll-p: 0;
   }
   body {
-    @apply bg-transparent text-foreground;
+    @apply bg-background text-foreground;
   }
   h1,
   h2,
@@ -109,12 +109,12 @@
 }
 
 .glass {
-  background: oklch(0.99 0.012 85 / 0.63);
-  backdrop-filter: blur(16px) saturate(1.15);
-  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  background: oklch(0.995 0.006 85 / 0.88);
+  backdrop-filter: blur(16px) saturate(1.1);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1);
   box-shadow:
-    0 12px 36px -28px oklch(0.32 0.04 48 / 0.55),
-    inset 0 0 0 1px oklch(1 0 0 / 0.42);
+    0 12px 36px -28px oklch(0.32 0.02 250 / 0.4),
+    inset 0 0 0 1px oklch(1 0 0 / 0.55);
 }
 
 .parallax-art {
@@ -125,8 +125,7 @@
   height: 160%;
   max-width: none;
   object-fit: cover;
-  /* Su schermi larghi tiene in vista il Cinghiale Bianco e lo Stregone. */
-  object-position: center 65%;
+  object-position: center;
   transform: translate3d(-50%, calc(var(--scroll-p, 0) * -55vh), 0);
   will-change: transform;
 }
